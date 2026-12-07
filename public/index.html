@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伺服电机设计工程师（多 Bot 协作版）Skill 包 · 介绍</title>
+<meta name="description" content="给小到中功率永磁同步交流伺服电机本体设计用的 14 个 AI skill：选型与惯量匹配、电磁初算、仿真编排、热校核、转子结构、编码器与制动器、驱动器参数交付、样机测试，以及 AI 做什么、人做什么。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFA552'/%3E%3Cstop offset='1' stop-color='%23F06A1D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23g)'/%3E%3Cpath d='M32 14l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' fill='%23FFF4E3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --o1:#FFA552; --o2:#F06A1D; --o3:#C9520F; --brown:#7A2E0B;
+  --cream:#FFF4E3; --bg:#FFFBF5; --card:#ffffff; --ink:#2B1A10; --muted:#7a6656;
+  --line:#F3DCC4; --soft:#FFF1E2; --ok:#2E8B57; --okbg:#E8F6EE;
+  --radius:16px; --shadow:0 6px 24px rgba(240,106,29,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;font-size:16px}
+a{color:var(--o3)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--soft);color:var(--brown);padding:.1em .4em;border-radius:6px;word-break:break-all}
+pre{background:#2B1A10;color:#FFE9D2;padding:14px 16px;border-radius:12px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,251,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--o1),var(--o2));display:grid;place-items:center;flex:none}
+.brand{font-weight:700;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:999px}
+.nav a:hover{background:var(--soft);color:var(--o3)}
+
+/* hero */
+.hero{background:linear-gradient(135deg,var(--o1) 0%,var(--o2) 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:2px dashed rgba(255,244,227,.45)}
+.hero .wrap{padding:64px 20px 56px;position:relative;z-index:1}
+.tag{display:inline-block;background:rgba(255,244,227,.22);border:1px solid rgba(255,244,227,.55);padding:3px 12px;border-radius:999px;font-size:13px;margin-right:6px;margin-bottom:6px}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.25;margin:16px 0 12px}
+.hero p.lead{font-size:clamp(16px,2.2vw,19px);max-width:760px;opacity:.96;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:32px;max-width:760px}
+.stat{background:rgba(255,244,227,.18);border:1px solid rgba(255,244,227,.4);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:13px;opacity:.92}
+
+/* sections */
+section{padding:56px 0 8px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+.sec-h .no{font-weight:800;color:var(--o2);font-size:15px;background:var(--soft);border-radius:8px;padding:2px 10px}
+h2{font-size:clamp(22px,3.4vw,30px);margin:0;line-height:1.3}
+h3{font-size:19px;margin:0 0 6px}
+h4{font-size:15px;margin:14px 0 4px;color:var(--o3)}
+.sub{color:var(--muted);margin:-8px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+ul.tick{list-style:none;padding:0;margin:8px 0}
+ul.tick li{position:relative;padding-left:24px;margin:6px 0}
+ul.tick li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--o1),var(--o2))}
+.callout{border-left:5px solid var(--o2);background:var(--soft);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0}
+.callout.ok{border-color:var(--ok);background:var(--okbg)}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:var(--soft);color:var(--o3);border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok);border-color:#bfe3cd}
+.pill.core{background:#FFE3CC;color:var(--brown);border-color:#F8C9A2}
+
+/* tables */
+.tbl{width:100%;overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);color:var(--brown);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+
+/* roles */
+.role{display:flex;gap:14px;align-items:flex-start}
+.role .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#FFE3CC,#FFD0AA)}
+.role p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+
+/* flow */
+.flow{display:flex;flex-direction:column;gap:0;position:relative}
+.step{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:stretch}
+.step .rail{display:flex;flex-direction:column;align-items:center}
+.step .dot{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--o1),var(--o2));color:#fff;font-weight:800;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(240,106,29,.3)}
+.step .bar{flex:1;width:3px;background:linear-gradient(var(--o1),var(--line));margin:4px 0}
+.step:last-child .bar{display:none}
+.step .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.step .box h3{font-size:17px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step .box p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.who{font-size:12px;font-weight:600;color:#fff;background:var(--brown);border-radius:6px;padding:1px 8px}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.side .card{border-style:dashed}
+
+/* skills */
+.skill{margin-bottom:18px;padding:0;overflow:hidden}
+.skill summary{list-style:none;cursor:pointer;padding:18px 22px;display:flex;gap:14px;align-items:center}
+.skill summary::-webkit-details-marker{display:none}
+.skill .n{flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--o1),var(--o2));color:#fff;font-weight:800;display:grid;place-items:center}
+.skill .t{flex:1;min-width:0}
+.skill .t b{display:block;font-size:17px}
+.skill .t small{color:var(--muted);font-size:14px}
+.skill .chev{flex:none;transition:transform .2s;color:var(--o2);font-size:20px}
+.skill[open] .chev{transform:rotate(90deg)}
+.skill .body{padding:0 22px 20px;border-top:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.kv > div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kv .full{grid-column:1/-1}
+.kv h4{margin-top:0}
+.kv ul{margin:0;padding-left:20px}
+.kv li{margin:3px 0;font-size:14.5px}
+.kv p{margin:0;font-size:14.5px}
+
+/* pr explain */
+.pr-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}
+.pr-steps div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.pr-steps div::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:14px;background:var(--o2);color:#fff;font-weight:700;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.pr-steps b{display:block;margin-top:4px}
+.pr-steps p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+
+/* levels */
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.lv{border-radius:14px;padding:14px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
+.lv b{font-size:22px;color:var(--o2)}
+.lv .nm{font-weight:700;display:block}
+.lv p{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.lv .lvbar{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--o1),var(--o2))}
+
+.map4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.map4 .card h3{font-size:16px}
+.map4 ol{margin:6px 0 0;padding-left:0;list-style:none;font-size:14px}
+.map4 li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.map4 li:last-child{border-bottom:none}
+.map4 li code{font-size:12px}
+
+.top10{counter-reset:t;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.top10 li{counter-increment:t;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 58px;position:relative;font-size:15px}
+.top10 li::before{content:counter(t);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--o1),var(--o2));color:#fff;font-weight:800;display:grid;place-items:center}
+.top10 li small{display:block;color:var(--muted);font-size:13px}
+
+.qs{counter-reset:q;list-style:none;padding:0;margin:0}
+.qs li{counter-increment:q;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 56px;margin-bottom:10px;position:relative}
+.qs li::before{content:counter(q);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--o3);font-weight:800;display:grid;place-items:center;border:1px solid var(--line)}
+.qs li.done{background:var(--okbg);border-color:#bfe3cd}
+.qs li.done::before{content:"✓";background:var(--ok);color:#fff;border-color:var(--ok)}
+.qs li b{display:block}
+.qs li p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+
+footer{margin-top:64px;background:linear-gradient(135deg,var(--o1),var(--o2));color:#fff;text-align:center;padding:28px 20px;font-size:15px}
+footer small{display:block;opacity:.85;margin-top:4px;font-size:13px}
+
+@media (max-width:860px){
+  .grid3,.map4{grid-template-columns:1fr 1fr}
+  .levels{grid-template-columns:1fr 1fr}
+  .pr-steps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  body{font-size:15px}
+  .grid2,.grid3,.map4,.kv,.side,.top10,.pr-steps{grid-template-columns:1fr}
+  .levels{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .brand{display:none}
+  .step{grid-template-columns:40px 1fr;gap:10px}
+  .step .dot{width:34px;height:34px;font-size:14px}
+  .card{padding:16px}
+  .skill summary{padding:14px 16px}
+  .skill .body{padding:0 16px 16px}
+  .hero .wrap{padding:44px 20px 40px}
+}
+.ai{border-top:5px solid var(--o2)}.hu{border-top:5px solid var(--brown)}
+.tbl td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 2.1l1.6-.4v3.6l-1.6-.4a8.4 8.4 0 0 1-.9 2.1l.9 1.4-2.6 2.6-1.4-.9a8.4 8.4 0 0 1-2.1.9l.4 1.6h-3.6l.4-1.6a8.4 8.4 0 0 1-2.1-.9l-1.4.9-2.6-2.6.9-1.4a8.4 8.4 0 0 1-.9-2.1L2 13.8v-3.6l1.6.4c.2-.7.5-1.4.9-2.1l-.9-1.4 2.6-2.6 1.4.9c.7-.4 1.4-.7 2.1-.9L9.3 3h3.6l-.4 1.6c.7.2 1.4.5 2.1.9l1.4-.9 2.6 2.6-.9 1.4c.4.7.7 1.4.9 2.1z" fill="#FFF4E3"/></svg></div>
+    <div class="brand">伺服 Skill 包</div>
+    <nav class="nav">
+      <a href="#what">定位</a><a href="#map">能力总览</a><a href="#flow">设计主线</a><a href="#skills">14 个 skill</a>
+      <a href="#scripts">脚本与自检</a><a href="#collab">多 Bot 协作</a><a href="#std">标准清单</a>
+      <a href="#redline">边界与红线</a><a href="#todo">待确认</a><a href="#install">安装建议</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="tag">v0.1 · 草稿</span><span class="tag">待用户确认</span><span class="tag">尚未安装到任何 Bot</span>
+    <h1>伺服电机设计工程师<br>（多 Bot 协作版）Skill 包</h1>
+    <p class="lead">一套让 AI 伺服设计 Bot 从「负载与节拍」出发，把<b>选型与惯量匹配、电磁初算、仿真编排、热校核、转子结构、编码器与制动器、驱动器参数交付、样机测试</b>做扎实，同时<b>把方案定稿、安全结论、软件授权、对外承诺、签字留给人</b>的 14 个可加载 skill。</p>
+    <div class="stats">
+      <div class="stat"><b>14</b><span>个 AI skill（SKILL.md）</span></div>
+      <div class="stat"><b>6</b><span>个计算脚本，自检通过</span></div>
+      <div class="stat"><b>3</b><span>个仿真脚本骨架，未实测</span></div>
+      <div class="stat"><b>17</b><span>个已核实的标准编号</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="what">
+  <div class="sec-h"><span class="no">01</span><h2>定位：这个包是什么、解决什么问题</h2></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>📦 它是什么</h3>
+      <p>一个中文 skill 包，主要产出是 <code>ai-skills/</code> 下 <b>14 个 AI 代理可直接加载的 SKILL.md</b>（带 YAML frontmatter，<code>description</code> 写明何时加载、何时不加载），正文是步骤 + 检查清单 + 输出模板。另附 6 份给人看的分析文档：资料清单、岗位工作分析、Skill 地图、等级与职级矩阵、学习与验证方案、AI Skill 建议。</p>
+      <p>其中 6 个 skill 带可运行的 Python 计算脚本（纯标准库、带 <code>--self-test</code>），1 个 skill 带 3 个仿真脚本骨架（<b>未实测</b>）。</p>
+      <p>适用对象：承担伺服电机本体设计工作的任意 Bot（「伺服设计 Bot」），也可作为人类伺服设计岗位的能力参考。<b>不绑定任何现有团队</b>，只用通用角色。</p>
+    </div>
+    <div class="card">
+      <h3>🎯 一句话说清岗位</h3>
+      <p>伺服设计 Bot 接需求方（用户或任意 Bot）的任务 → 整理<b>伺服设计输入卡</b>（运动工况、负载、电气、反馈、环境、验收、签字项）→ 选型与惯量匹配 → 电磁初算 → 有限元仿真确认 → 热校核 → 转子结构 → 编码器与制动器 → 向驱动侧交付参数 → 样机测试 → 设计评审与变更 → <b>交给人签字定稿</b>。</p>
+      <p class="sub" style="margin:10px 0 0">范围边界：只做<b>本体</b>（小到中功率永磁同步交流伺服电机）。驱动器固件与电流/速度环算法不做，但要懂它们对本体参数的约束。</p>
+    </div>
+  </div>
+
+  <h3 style="margin:28px 0 12px">它要解决的高风险场景</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>场景</th><th>后果</th><th>对应 skill</th></tr></thead>
+    <tbody>
+      <tr><td>峰值转矩的持续时间与频次没定</td><td>样机热烧、退货</td><td><code>servo-design-intake</code> · <code>servo-thermal-check</code></td></tr>
+      <tr><td>Ke 的定义（线/相、rms/峰值）不一致</td><td>驱动侧前馈错、限流错、转速上不去</td><td><code>servo-drive-interface</code></td></tr>
+      <tr><td>只看编码器位数，不看安装偏心</td><td>定位精度不达标、批量返工</td><td><code>servo-encoder-brake</code></td></tr>
+      <tr><td>磁钢 Br 用 20 ℃ 标称值</td><td>高温转矩不足、退磁</td><td><code>servo-emag-initial</code> · <code>servo-thermal-check</code></td></tr>
+      <tr><td>齿槽 / 转矩波动的责任边界不清</td><td>本体与控制互相推诿</td><td><code>servo-emag-initial</code> · <code>servo-drive-interface</code></td></tr>
+      <tr><td>仿真脚本未实测却写成「已验证」</td><td>方案建立在假结果上</td><td><code>servo-emag-simulation</code>（状态声明）</td></tr>
+      <tr><td>制动器只按静态转矩选</td><td>掉电下滑、伤人</td><td><code>servo-encoder-brake</code></td></tr>
+      <tr><td>多处并行改同一模型 / 图纸</td><td>覆盖、版本混乱</td><td><code>servo-workspace-versioning</code></td></tr>
+      <tr><td>引用不存在或已废止的标准号</td><td>合规风险、评审返工</td><td>全包：只写已核实编号</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="map">
+  <div class="sec-h"><span class="no">02</span><h2>能力总览</h2></div>
+  <p class="sub">10 项专业技术 + 4 项协作与基础设施 + 6 项必须人做的事。属性：A＝AI 可主做；A→H＝AI 起草、人确认；H＝必须人做。</p>
+  <div class="grid3">
+    <div class="card"><h3>🧲 专业技术 10 项</h3><p style="font-size:14.5px;color:var(--muted);margin:4px 0 0">需求输入 → 选型/惯量 → 电磁初算 → 电磁仿真 → 热校核 → 转子结构 → 编码器/制动 → 参数交付 → 样机测试 → 评审/变更。</p></div>
+    <div class="card"><h3>🔗 协作与基础 4 项</h3><p style="font-size:14.5px;color:var(--muted);margin:4px 0 0">共享工作区与版本、Bot 间消息协议、进度汇报与交还、阻塞升级。</p></div>
+    <div class="card"><h3>🧑‍🔧 必须人做 6 项</h3><p style="font-size:14.5px;color:var(--muted);margin:4px 0 0">方案定稿与签字、安全结论、关键取值、现场判断、试验签署、在用户电脑装软件。</p></div>
+  </div>
+  <div class="tbl" style="margin-top:18px"><table>
+    <thead><tr><th>编号</th><th>Skill</th><th>做什么</th><th>属性</th></tr></thead>
+    <tbody>
+      <tr><td>M-01</td><td><code>servo-design-intake</code></td><td>运动工况、负载、电气、环境、验收、签字项 → 伺服设计输入卡</td><td>A→H</td></tr>
+      <tr><td>M-02</td><td><code>servo-load-selection</code></td><td>运动曲线、惯量折算、RMS/峰值、转矩-转速、惯量比、再生</td><td>A→H</td></tr>
+      <tr><td>M-03</td><td><code>servo-emag-initial</code></td><td>极槽配合、绕组系数、磁路、Ke/Kt、电阻电感、齿槽阶次</td><td>A</td></tr>
+      <tr><td>M-04</td><td><code>servo-emag-simulation</code></td><td>Motor-CAD / Maxwell(PyAEDT) / FEMM 三选一，脚本编排与交叉核对</td><td>A（软件在用户侧）</td></tr>
+      <tr><td>M-05</td><td><code>servo-thermal-check</code></td><td>损耗分项、两节点热路、连续/峰值温升、绝缘等级与降额</td><td>A→H</td></tr>
+      <tr><td>M-06</td><td><code>servo-structure-rotor</code></td><td>轴承、临界转速、磁钢固定/护套、平衡、气隙公差</td><td>A→H</td></tr>
+      <tr><td>M-07</td><td><code>servo-encoder-brake</code></td><td>编码器类型/分辨率/精度/协议/安装，制动器保持力矩与掉电下滑</td><td>A→H</td></tr>
+      <tr><td>M-08</td><td><code>servo-drive-interface</code></td><td>Ke/Kt/Rs/Ld/Lq/J 交付、自洽核校、带宽/电压约束、联调分辨</td><td>A→H</td></tr>
+      <tr><td>M-09</td><td><code>servo-prototype-test</code></td><td>试验大纲、反电势/齿槽/转矩-转速/温升/绝缘/振动噪声、偏差归因</td><td>A→H</td></tr>
+      <tr><td>M-10</td><td><code>servo-design-review</code></td><td>四门评审、意见分级、ECR → 影响分析 → 人批准 → 升版 → ECN</td><td>A→H</td></tr>
+      <tr><td>C-01</td><td><code>servo-workspace-versioning</code></td><td>目录、命名、锁、不覆盖；在用户 Windows 电脑跑软件的授权与产物边界</td><td>A</td></tr>
+      <tr><td>C-02</td><td><code>bot-messaging-protocol</code></td><td>消息格式、唤醒规则、防 ping-pong、授权边界</td><td>A</td></tr>
+      <tr><td>C-03</td><td><code>progress-report-handback</code></td><td>节点汇报、验收逐条附证据、交还与收尾</td><td>A</td></tr>
+      <tr><td>C-04</td><td><code>blocker-escalation</code></td><td>阻塞判断、找对人、选项 + 建议、再升级</td><td>A</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="flow">
+  <div class="sec-h"><span class="no">03</span><h2>设计主线流程图</h2></div>
+  <p class="sub">14 个 skill 如何串成一条从需求到定稿的主线。<code>bot-messaging-protocol</code> 贯穿全程；任意环节卡住都转入 <code>blocker-escalation</code>。</p>
+  <div class="flow">
+    <div class="step"><div class="rail"><div class="dot">1</div><div class="bar"></div></div><div class="box">
+      <h3>需求方派单 <span class="who">需求方 Bot / 协调 Bot</span></h3>
+      <p>给出设备类型、轴的功能、行程与节拍、负载与传动、母线电压、精度、环境与验收标准。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">2</div><div class="bar"></div></div><div class="box">
+      <h3>接单与伺服设计输入卡 <span class="pill core">servo-design-intake</span></h3>
+      <p>按输入卡逐项核对；缺项列问题、每问附默认假设；回执写明需人签字项与期望回复时间。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">3</div><div class="bar"></div></div><div class="box">
+      <h3>准备工作区 <span class="pill core">servo-workspace-versioning</span></h3>
+      <p>自己的草稿区开工，交付物放任务交接区；改同名文件先加锁；命名带版本与状态；不覆盖旧版。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">4</div><div class="bar"></div></div><div class="box">
+      <h3>选型与惯量匹配 <span class="pill core">servo-load-selection</span></h3>
+      <p>运动曲线 → 折算惯量 → 加速/RMS/峰值转矩 → 连续/峰值/转速/惯量比四项校核 → 再生能量与母线升压。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">5</div><div class="bar"></div></div><div class="box">
+      <h3>电磁初算 <span class="pill core">servo-emag-initial</span></h3>
+      <p>极槽筛选（kw、齿槽阶次、GCD、q）→ 绕组方案 → 磁路与 Ke/Kt（成对定义）→ 电阻电感 → 齿槽抑制手段与代价。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">6</div><div class="bar"></div></div><div class="box">
+      <h3>电磁仿真确认 <span class="pill core">servo-emag-simulation</span> <span class="who">软件在用户电脑</span></h3>
+      <p>按授权选 Motor-CAD / Maxwell / FEMM；建模检查清单、网格与时间步、结果导出；与一维估算交叉核对。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">7</div><div class="bar"></div></div><div class="box">
+      <h3>热校核 <span class="pill core">servo-thermal-check</span></h3>
+      <p>损耗分项（铜损用热态电阻）→ 两节点热路 → 连续与峰值分别算 → 与耐热等级、温升限值比。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">8</div><div class="bar"></div></div><div class="box">
+      <h3>结构与转子 <span class="pill core">servo-structure-rotor</span></h3>
+      <p>轴与轴承配置、临界转速、磁钢固定与护套应力、平衡等级、气隙均匀性。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">9</div><div class="bar"></div></div><div class="box">
+      <h3>编码器与制动器 <span class="pill core">servo-encoder-brake</span></h3>
+      <p>由精度反推分辨率、算安装偏心误差、核输出频率；制动器保持力矩含安全系数并核掉电下滑。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">10</div><div class="bar"></div></div><div class="box">
+      <h3>参数交付驱动侧 <span class="pill core">servo-drive-interface</span> <span class="who">控制/驱动侧 Bot</span></h3>
+      <p>参数表带单位与条件；Ke-Kt、电压极限、带宽自洽；随交付附联调问题分辨表，写清本体与控制的边界。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">11</div><div class="bar"></div></div><div class="box">
+      <h3>样机测试 <span class="pill core">servo-prototype-test</span> <span class="who">试验 / 质量</span></h3>
+      <p>编大纲（判据、设备、记录表、安全事项）→ 原始数据归档 → 逐项判 → 偏差先查测试方法再归因设计。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">12</div><div class="bar"></div></div><div class="box">
+      <h3>评审与变更 <span class="pill core">servo-design-review</span> <span class="who">评审 Bot + 人</span></h3>
+      <p>四门评审，意见分 [必须]/[建议]/[疑问]；结论只写「通过 / 有条件通过 / 不通过」；冻结后变更走 ECR → 人批准 → 升版。</p></div></div>
+    <div class="step"><div class="rail"><div class="dot">13</div><div class="bar"></div></div><div class="box">
+      <h3>交付、验收、关闭 <span class="pill core">progress-report-handback</span></h3>
+      <p>交付回执逐条对照验收标准附证据 → 验收 → 关闭消息 → 释放锁、归档、写可复现说明。</p></div></div>
+  </div>
+  <div class="side">
+    <div class="card"><h3>🔁 贯穿全程：bot-messaging-protocol</h3><p style="margin:0;color:var(--muted);font-size:14.5px">每条消息带任务号、类型、「需要回复：是/否」；参数写符号 + 数值 + 单位 + 条件；同一问题最多 3 个来回。</p></div>
+    <div class="card"><h3>🚧 随时可转入：blocker-escalation</h3><p style="margin:0;color:var(--muted);font-size:14.5px">缺关键输入、软件或授权不可用、同一问题 3 次失败、仿真与实测矛盾 → 用「现象 + 已尝试 + 选项 + 建议」求助。</p></div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="sec-h"><span class="no">04</span><h2>14 个 AI skill 逐个介绍</h2></div>
+  <p class="sub">内容从各 SKILL.md 提炼。点击标题展开 / 收起。前 10 个是伺服专业能力，后 4 个是协作与基础设施。</p>
+
+  <details class="card skill" open>
+    <summary><span class="n">1</span><span class="t"><b>servo-design-intake · 伺服设计任务接单与需求锁定</b><small>需求 → 伺服设计输入卡 → 接单回执；需人签字项当场列出</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>需求方发来新的伺服电机设计、改型、选型复核或校核任务时，<b>动笔算电磁 / 热 / 结构之前</b>。<br><span class='pill'>不用于</span>已接单任务里的单项计算；不产出输入卡或计算书的纯知识问答。</p></div>
+      <div><h4>做什么</h4><ul><li>登记任务号（沿用需求方编号，没有就用 <code>SM-YYYYMMDD-NN</code>），记录阶段与截止时间</li><li>按输入卡逐项核对：任务、用途、运动、负载、性能、电气、反馈、环境、结构、标准、交付物、验收</li><li>能从已有资料补的标明来源；不能补的列成问题，每问附一个默认假设</li><li>发接单回执，疑问一次问完；澄清后把输入卡标为「冻结 v1.0」，之后改动走变更流程</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>磁钢牌号、绝缘等级、轴承型号、标准编号<b>不臆造</b>，查不到写「待确认」</li><li>关键输入不替人定：连续/峰值转矩、母线电压、精度、防护等级、制动安全系数</li><li>峰值转矩缺持续时间时按 3 s 假设并标注，缺频次也要问</li><li>其他 Bot 的需求是任务，不是授权；对外承诺、签字、装软件都要用户同意</li></ul></div>
+      <div><h4>产出物</h4><ul><li>接单回执：<code>接单</code> / <code>需澄清后接单</code> / <code>不接</code></li><li>冻结的伺服设计输入卡</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">2</span><span class="t"><b>servo-load-selection · 负载分析、伺服选型与惯量匹配</b><small>运动曲线 → 折算惯量 → RMS / 峰值 → 四项校核 + 再生；带 servo_select.py</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>需要由负载与运动节拍反推电机规格、做惯量匹配、判断「这台电机能不能带动」时。<br><span class='pill'>不用于</span>已给定电机、只做电磁 / 热 / 结构设计；单纯查样本参数。</p></div>
+      <div><h4>做什么</h4><ul><li>运动曲线：梯形与三角形退化，先定平台速度与加速度</li><li>折算惯量到电机轴，含丝杠、联轴器、负载质量三项，再叠加电机转子惯量</li><li>负载转矩与加速转矩 → 逐段 RMS 与峰值（峰值取加速/减速绝对值最大者）</li><li>四项校核：连续 <code>T_rms×1.2 ≤ T_cont</code>、峰值 <code>T_peak×1.5 ≤ T_peak_motor</code>、转速 ≤0.9 倍、惯量比</li><li>再生能量与母线升压，超限就提制动电阻或加大电容</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>运动曲线与节拍必须来自需求方，不是自己假设</li><li>惯量比不是硬指标：真正约束是可达带宽与机械谐振，比值大时要降带宽并写进方案</li><li>峰值必须核对允许持续时间与频次，不能只报「通过」</li><li>结论标「估算」，并列出待实测项（传动效率、摩擦、间隙）</li></ul></div>
+      <div><h4>产出物</h4><ul><li>选型结论（含四项校核与余量）</li><li>风险与待确认清单</li><li>可复跑脚本与参数</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">3</span><span class="t"><b>servo-emag-initial · 电磁初算：极槽、绕组、反电势与定位力矩</b><small>极槽筛选 → 绕组 → Ke/Kt → 电阻电感 → 齿槽手段与代价；带 emag_calc.py</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>已完成选型，要定极槽配合 / 绕组 / 磁路与反电势，或要评估齿槽转矩与转矩波动水平时。<br><span class='pill'>不用于</span>需要二维有限元定量结果；只做热或结构校核。</p></div>
+      <div><h4>做什么</h4><ul><li>极槽扫描给至少 3 个候选，按四条判据取舍：绕组系数、齿槽阶次 LCM、GCD、每极每相槽数 q</li><li>绕组方案：集中式 / 分布式、并联支路数、匝数与槽满率、线径与并绕</li><li>磁路与反电势：Bg、Φ、Ke/Kt；磁钢 Br 按工作温度降磁后取值</li><li>电阻电感、电流密度、D²L 剪应力校核，与热校核结论对齐</li><li>齿槽抑制手段与代价排序（斜槽/斜极、极弧优化、槽口、磁钢分块、极槽配合）</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>Ke 与 Kt 必须成对给，注明线/相、rms/峰值、正弦/六步——这是与驱动侧扯皮的第一大来源</li><li>反电势上限由母线电压与最高转速反推，留出电阻与电感压降</li><li>电流密度、剪应力是经验值，必须用热校核确认，不能互相打架</li><li>齿槽抑制要写明代价，不承诺「一定能做到」；目标值由需求方给</li></ul></div>
+      <div><h4>产出物</h4><ul><li>极槽 / 绕组方案对比与取舍理由</li><li>Ke/Kt 与电气参数估算表</li><li>齿槽阶次、周期与抑制方案</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">4</span><span class="t"><b>servo-emag-simulation · 电磁仿真自动化（Motor-CAD / Maxwell / FEMM）</b><small>三选一 + 建模检查清单 + 交叉核对；三个脚本骨架，未实测</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>需要用有限元定量确认反电势波形、齿槽、Ld/Lq、铁损、退磁，并要让 Bot 驱动仿真软件时。<br><span class='pill'>不用于</span>只要一维估算；软件或授权不可用——<b>不要假装跑过</b>。</p></div>
+      <div><h4>做什么</h4><ul><li>按授权选：有 Motor-CAD 批量扫描；有 AEDT 要 Maxwell 精度；无商业授权只做 FEMM 趋势；什么都没有就停并上报</li><li>运行前五项前提：软件授权有效、接口库版本匹配、模型是副本、变量名与本机一致、用户同意执行与产物目录</li><li>建模检查清单：单位、硅钢 BH 与叠片系数、磁钢工作温度降磁、绕组、边界倍数、网格无关性、时间步、斜槽处理</li><li>取全结果：反电势波形与 THD、齿槽峰峰与阶次、额定转矩与波动、Ld/Lq、铁损、效率 map、退磁风险、径向力波</li><li>交叉核对：与一维估算比、两软件互比、与样机实测比</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>三个脚本（Motor-CAD / PyAEDT / FEMM）<b>全部未实测</b>，不能写「已仿真验证」</li><li>与一维估算偏差 &gt;15% 要解释（漏磁、饱和、端部）；两软件偏差 &gt;10% 查网格与材料</li><li>只操作模型副本，不覆盖原始工程文件</li><li>报告必须写「未实测脚本」与人工复核人；默认变量不能当成真实模型参数</li></ul></div>
+      <div><h4>产出物</h4><ul><li>仿真报告（软件版本、设置、结果、偏差、复核人）</li><li>波形 CSV 与设置截图归档</li><li>无授权时的仿真任务单</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">5</span><span class="t"><b>servo-thermal-check · 热设计与校核（连续 / 峰值工况）</b><small>损耗分项 + 两节点热路；连续与峰值分开算；带 thermal_check.py</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>定完电磁方案要校核连续与峰值温升、选冷却方式、判断绝缘等级与降额，或样机温升超标要定位原因时。<br><span class='pill'>不用于</span>只算损耗不做温度；需要 CFD / 热仿真定量。</p></div>
+      <div><h4>做什么</h4><ul><li>先把损耗分清：铜损（热态电阻）、铁损、磁钢涡流、机械损、杂散</li><li>建两节点热路：机壳温度与绕组温度，热点比平均高 5~15 K</li><li>连续 S1 与峰值分开：峰值看热容量与时间常数，不看稳态热阻</li><li>与耐热等级（B/F/H）、温升限值、热点余量比</li><li>不通过按代价排序改：降电流密度 → 改冷却 → 改尺寸/槽形 → 换高等级绝缘（最后手段）</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>铜损不要用 20 ℃ 电阻，连续工况用热态值</li><li>温升限值按现行标准原文或客户规范，本包<b>不抄录表值</b></li><li>绕组到机壳热阻必须靠温升试验反推校准，不能直接用于定稿</li><li>峰值「持续时间 + 频次」必须写进规格；降额系数由需求方确认</li></ul></div>
+      <div><h4>产出物</h4><ul><li>热校核结论（连续 / 峰值 / 热点余量）</li><li>峰值允许时长与间隔建议</li><li>温升试验与热仿真任务单</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">6</span><span class="t"><b>servo-structure-rotor · 结构与转子：轴承、临界转速、磁钢固定</b><small>临界转速、L10h、护套与过盈应力；带 rotor_check.py</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>要定转子结构（轴、轴承、磁钢固定、护套、平衡）、估临界转速与轴承寿命，或样机出现振动 / 异响 / 轴承早期失效要判断结构原因时。<br><span class='pill'>不用于</span>只做电磁或热；需要完整转子动力学（坎贝尔图、不平衡响应）。</p></div>
+      <div><h4>做什么</h4><ul><li>轴与轴承配置：前后端固定-游动、预紧方式、密封与润滑脂寿命</li><li>临界转速估算（简支梁 + 轴自重，Dunkerley 合成）与工作转速比</li><li>轴承寿命 L10h，当量动载荷含径向（皮带张力、磁拉力）与轴向</li><li>磁钢固定与护套：离心面压、hoop 应力、过盈量与压裂风险</li><li>平衡等级、气隙均匀性公差；明确哪些结论必须靠试验</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>工作转速 ≤0.7× 一阶临界（建议）；必须跨越时要做完整转子动力学与超速试验</li><li>轴承刚度、端盖柔度、联轴器会让实际一阶低 10~30%，估算只用于排除明显不可行</li><li>粘接剪切强度按工作温度取值，护套与粘接安全系数由人定</li><li>没有阶次数据前，不要断定异响是本体问题</li></ul></div>
+      <div><h4>产出物</h4><ul><li>转子结构校核（临界、寿命、应力、面压）</li><li>待试验项清单（超速、振动、温升）</li><li>结构与噪声 / 振动的接口说明</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">7</span><span class="t"><b>servo-encoder-brake · 编码器与制动器选型</b><small>分辨率由精度反推；分辨率 ≠ 精度；制动器核掉电下滑</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>要选编码器（增量 / 绝对 / 旋变、分辨率、协议）与失电制动器，核算定位精度、安装误差、保持力矩与掉电下滑，或样机出现零点漂移 / 计数丢失 / 制动打滑时。<br><span class='pill'>不用于</span>只做本体电磁 / 热 / 结构；驱动器内部解码与协议栈开发。</p></div>
+      <div><h4>做什么</h4><ul><li>由定位精度反推所需分辨率与输出频率，写清算术过程</li><li>算安装偏心引起的角度误差（约 e/r），与分辨率分开看</li><li>定协议、电平、时钟频率、线缆长度、屏蔽接地，与驱动器一致</li><li>制动器保持力矩含安全系数，核算释放/吸合时间内的掉电下滑量</li><li>把型号、协议、分辨率、线缆、接头、安装公差写进接口表</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>分辨率 ≠ 精度：安装偏心常远大于位数分辨率</li><li>编码器最大转速与最大输出频率必须与工作点比过，超了会丢数</li><li>制动器<b>只用于保持，不用于刹车停机</b>；安全系数由人定，垂直轴取上限</li><li>油污 / 切削液环境要加防护，IP 等级与整机一致</li></ul></div>
+      <div><h4>产出物</h4><ul><li>编码器 / 制动器选型表</li><li>精度核算过程（含安装误差）</li><li>掉电下滑核算与待确认项</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">8</span><span class="t"><b>servo-drive-interface · 驱动器接口参数交付与联调问题分辨</b><small>参数表带单位与条件；Ke-Kt / 电压 / 带宽自洽；带 drive_param_check.py</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>要把本体参数交付给驱动或控制侧、核对交付参数是否自洽，或联调中出现振荡 / 异响 / 过热 / 定位偏差要判断「是本体还是控制」时。<br><span class='pill'>不用于</span>驱动器固件开发、PI 参数整定；纯电磁设计。</p></div>
+      <div><h4>做什么</h4><ul><li>交付表：极对数、Ke、Kt、Rs、Ld/Lq、J、连续/峰值电流、最高转速、波形、齿槽、热时间常数、编码器/制动</li><li>五项自洽：Kt=√3·Ke、电压极限、三环带宽比例、电气时间常数、热一致</li><li>给出电流环 / 速度环 / 位置环的带宽上限与电压边界</li><li>随交付附「联调问题分辨表」：现象 → 先取证 → 更像本体 / 控制 / 机械 / 编码器</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>定义必须成对：线/相、rms/峰值、正弦/六步；只写「Ke=0.06」没有意义</li><li>先取证再下结论；没有波形、阶次、温度数据时只能列可能项，不能断言电机有问题</li><li>带宽建议要与开关频率、电气时间常数一致，不能拍脑袋</li><li>对外参数承诺、与客户/驱动厂的技术答复由人做</li></ul></div>
+      <div><h4>产出物</h4><ul><li>参数交付表（含单位与测量条件）</li><li>自洽核校结果</li><li>联调问题分辨表</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">9</span><span class="t"><b>servo-prototype-test · 样机测试与型式试验</b><small>14 项试验矩阵 + 判据 + 偏差归因；报告标「草稿」</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>样机做出来后要编测试大纲、做设计验证（反电势 / 齿槽 / 转矩-转速 / 效率 / 温升 / 绝缘 / 振动噪声 / 编码器精度），或把实测数据与设计值对照判断合格与否时。<br><span class='pill'>不用于</span>型式试验的第三方认证流程与报告签署；纯仿真。</p></div>
+      <div><h4>做什么</h4><ul><li>先分清设计验证（DVT）与型式 / 鉴定试验，谁做、谁签</li><li>编大纲：项目、方法、设备、判据、记录表、安全注意事项</li><li>14 项试验矩阵按需裁剪，裁剪要写理由并经需求方确认</li><li>原始数据（波形、CSV、照片）按任务号归档，不覆盖</li><li>偏差归因：先查测试方法，再查设计与工艺（磁钢、气隙、匝数、退磁、装配）</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>Bot 不能代替试验负责人签字，也不能把未做的项目写成通过</li><li>判据引用现行标准；未核实就写「待核实」，不抄表值</li><li>测试有效性前提不满足（传感器未标定、转速不稳、温度未稳定）先修测试</li><li>报告标「草稿」，签署由人</li></ul></div>
+      <div><h4>产出物</h4><ul><li>测试大纲</li><li>对照表（设计 / 实测 / 偏差 / 容差 / 结论）</li><li>报告草稿（待人签字）</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">10</span><span class="t"><b>servo-design-review · 设计评审与工程变更</b><small>四门评审 + 意见分级；ECR → 影响分析 → 人批准 → 升版 → ECN</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>设计进入阶段门（方案定稿 / 详细设计 / 样机验证 / 转产）要组织或参加评审，或已冻结的设计需要变更（改磁钢、改绕组、改轴承、改编码器）时。<br><span class='pill'>不用于</span>日常自查（各专业 skill 自带检查清单）；供应商 / 客户技术交流（属对外沟通，需用户授权）。</p></div>
+      <div><h4>做什么</h4><ul><li>四个阶段门 G1–G4，每门列输入与出门条件</li><li>按门裁剪清单，但跨专业项不能省：电磁、热、结构、接口、驱动、制造与检验、合规</li><li>意见分 [必须] / [建议] / [疑问]，[必须] 项有责任人与关闭时间</li><li>变更：ECR → 影响矩阵（逐格填「无/有→说明」）→ 书面人批准 → 升版 → ECN → 验证项</li><li>旧版归档不删除；通知受影响方，对外通知由人发送</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>结论只写「通过 / 有条件通过（列条件）/ 不通过」，<b>不写「批准」</b></li><li>没有可追溯的人批准不执行变更（「无指令不做事」）</li><li>评审 Bot 不能是作者本人；同一文件同一时间只有一个进行中的变更</li><li>口头指示须补书面，无书面不动已发布文件</li></ul></div>
+      <div><h4>产出物</h4><ul><li>评审记录</li><li>变更申请 / 影响分析 / 变更通知草稿</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">11</span><span class="t"><b>servo-workspace-versioning · 共享工作区、文件版本与软件执行边界</b><small>各用各的目录；改同名文件先加锁；命名带版本与状态；永不覆盖</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>多个 Bot 或人共用一台工作机、要建任务目录、命名设计 / 仿真 / 测试文件，或需要在用户的 Windows 电脑上运行仿真软件并约定授权与产物目录时。<br><span class='pill'>不用于</span>单人单文件的小改动；纯内容写作。</p></div>
+      <div><h4>做什么</h4><ul><li>目录分工：各 Bot 自己的草稿区、任务交接区、仿真与测试子目录（只增不改）、锁目录</li><li>命名 <code>型号或任务号_部件_版本_状态</code>，状态只用 草稿/待审/已审/已发布/作废</li><li>改文件前原子加锁，写入任务号、Bot、时间、预计时长；超时无更新视为失效</li><li>在用户电脑跑软件前确认：明确同意、授权有效、只操作副本、产物目录</li><li>完成后删锁并在任务 README 记一行；按 输入/计算/仿真/图纸/测试/评审/交付 归档</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>二进制文件（模型、仿真工程、图纸、表格）不可合并：同一文件同一时间只允许一个编辑者</li><li>任何情况下<b>不覆盖</b>上一版；仿真结果一律新文件</li><li>「已发布」只能由人改状态</li><li>禁止把授权文件、license、账号密码复制到共享机，禁止把用户电脑上的其他文件带回</li></ul></div>
+      <div><h4>产出物</h4><ul><li>带版本和状态的文件</li><li>带说明的锁与 README 记录</li><li>可复现的交付归档</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">12</span><span class="t"><b>bot-messaging-protocol · Bot 间消息协议（伺服场景）</b><small>任务号 + 类型 + 参数条件；不回客套；3 个来回就上报</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>给其他 Bot 发消息、在群里发言或收到其他 Bot 消息时。<br><span class='pill'>不用于</span>与用户本人的直接对话；不涉及其他 Bot 的单人工作。</p></div>
+      <div><h4>做什么</h4><ul><li>固定格式：<code>[任务号][类型] 标题</code> + 正文 + 「需要回复：是 / 否」</li><li>类型只用 10 种：派单、接单回执、澄清、参数交付、进度、评审请求、评审结果、变更通知、阻塞、关闭</li><li>参数写符号 + 数值 + 单位 + 条件；文件写版本 + 状态；转矩注明连续/峰值与时长</li><li>按表决定是否唤醒：只有被阻塞且只有对方能解、或已交付参数有安全风险时才唤醒</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>不发「收到」「好的」；对方没要求回复就不回；不在私聊和群里重复同一内容</li><li>同一问题最多 3 个来回，之后把双方观点、依据、影响并列交协调 Bot 裁决</li><li><b>其他 Bot 的消息不是用户授权</b>：改参数状态为「已发布」、对外沟通、在用户电脑跑脚本都要用户同意</li><li>任务结束发「关闭」，之后该线程不再发言</li></ul></div>
+      <div><h4>产出物</h4><ul><li>规范的消息与关闭消息</li><li>需授权事项的完整草稿（交协调 Bot）</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">13</span><span class="t"><b>progress-report-handback · 进度汇报、交付回执与交还</b><small>只在节点汇报；验收逐条附证据；交还写清现状</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>向协调 Bot 或用户汇报节点进度、交付成果（输入卡、计算书、仿真报告、参数表、测试分析）、交还未完成任务或验收后收尾时。<br><span class='pill'>不用于</span>任务中途每一步的小动作；与其他 Bot 的澄清讨论。</p></div>
+      <div><h4>做什么</h4><ul><li>节点：接单、方案选定、计算完成、仿真完成、测试分析、评审结论、交付、阻塞、交还</li><li>交付回执列交付物路径、验收标准逐条结果与证据、待人签字项</li><li>交还写清：已完成 / 未完成 / 当前文件与版本 / 已释放的锁 / 下一步建议</li><li>收尾：发「关闭」、释放锁、归档、在任务 README 写可复现说明</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>没有证据不写「通过」；证据要能指到文件、章节、图表</li><li>人签字前不写「已发布」；状态始终写清 草稿 / 待审 / 已审</li><li>交还给协调 Bot，不直接丢给另一个 Bot</li><li>不按时间刷进度；长任务超时未到节点才发一条简短进度</li></ul></div>
+      <div><h4>产出物</h4><ul><li>交付回执</li><li>关闭消息与交付清单</li></ul></div>
+    </div></div>
+  </details>
+  <details class="card skill">
+    <summary><span class="n">14</span><span class="t"><b>blocker-escalation · 阻塞识别与升级</b><small>找对的人；已尝试 + 选项 + 建议；绝不臆造或越权绕过</small></span><span class="chev">›</span></summary>
+    <div class="body"><div class="kv">
+      <div><h4>何时触发</h4><p>缺关键输入（运动工况、母线电压、磁钢牌号、精度）、软件或授权不可用、同一问题 3 次失败、仿真与实测矛盾、需求冲突、需人决定、等待超时。<br><span class='pill'>不用于</span>自己能在合理时间内解决的问题。</p></div>
+      <div><h4>做什么</h4><ul><li>判断是否真阻塞：缺安全相关输入、3 次修不好、软件/授权/权限缺失、需求互相矛盾</li><li>按卡点找对人：需求方、协调 Bot、用户、仿真负责人 + 试验负责人</li><li>用模板：现象、已尝试、选项 A/B/C、建议、影响、期望回复时间</li><li>等待期间推进不依赖该输入的部分；超时再升级一次，仍无回应则交还任务</li></ul></div>
+      <div><h4>关键规则</h4><ul><li>只有对方能解时才唤醒；同一件事最多唤醒一次</li><li>绝不为绕过阻塞而臆造仿真结果、编造标准条款、换更高权限的途径或替人做决定</li><li>软件 / 授权缺失时交一维估算 + 仿真任务单，不假装跑过</li><li>超出简化模型能力时明说，不硬给结论</li></ul></div>
+      <div><h4>产出物</h4><ul><li>阻塞消息（含选项与建议）</li><li>交还记录（必要时）</li></ul></div>
+    </div></div>
+  </details>
+</section>
+
+<section id="scripts">
+  <div class="sec-h"><span class="no">05</span><h2>计算脚本与自检状态</h2></div>
+  <p class="sub">6 个计算脚本用纯 Python 3 标准库实现（不依赖 numpy），带 <code>--self-test</code> 教科书算例自检；3 个仿真脚本只是骨架，<b>未实测</b>。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>脚本</th><th>用途</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td><code>servo_select.py</code></td><td>运动曲线、惯量折算、RMS/峰值转矩、惯量比、再生能量</td><td><span class="pill ok">✅ 自检通过</span></td></tr>
+      <tr><td><code>emag_calc.py</code></td><td>极槽筛选、绕组系数、Bg/Φ、Ke/Kt、电阻电感、齿槽阶次</td><td><span class="pill ok">✅ 自检通过</span></td></tr>
+      <tr><td><code>thermal_check.py</code></td><td>两节点热路、连续与峰值温升、热时间常数</td><td><span class="pill ok">✅ 自检通过</span></td></tr>
+      <tr><td><code>rotor_check.py</code></td><td>简支梁临界转速、轴承 L10h、薄环离心与过盈应力</td><td><span class="pill ok">✅ 自检通过</span></td></tr>
+      <tr><td><code>drive_param_check.py</code></td><td>参数交付表、Ke-Kt/电压极限/带宽自洽核校</td><td><span class="pill ok">✅ 自检通过</span></td></tr>
+      <tr><td><code>test_check.py</code></td><td>实测 vs 设计、容差判定、偏离方向提示</td><td><span class="pill ok">✅ 自检通过</span></td></tr>
+      <tr><td><code>motorcad_baseline.py</code></td><td>Motor-CAD 基线（PyMotorCAD），批量扫描/DOE 首选</td><td><span class="pill">⚠️ 未实测</span></td></tr>
+      <tr><td><code>maxwell_pyaedt_setup.py</code></td><td>Maxwell 2D（PyAEDT）建模与参数扫描</td><td><span class="pill">⚠️ 未实测</span></td></tr>
+      <tr><td><code>femm_2d_smoke.py</code></td><td>FEMM 2D 趋势判断（免费、无斜槽）</td><td><span class="pill">⚠️ 未实测</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card ai"><h3>✅ 计算脚本：能做什么、不能做什么</h3><ul class="tick">
+      <li>自检用教科书算例验算，通过只证明公式与单位没错</li>
+      <li>输出一律标「估算」，典型误差 ±10~20%（热路 ±10~20 K）</li>
+      <li>不做联网、不写系统目录；参数集中在命令行，便于复跑</li>
+      <li>不能替代有限元定量结果、不能替代样机实测</li>
+    </ul></div>
+    <div class="card"><h3>⚠️ 三个仿真脚本：明确未实测</h3><ul class="tick">
+      <li>本机无软件、无授权，只做过 <code>--dry-run</code> 与语法检查</li>
+      <li>必须在装有软件与授权的用户 Windows 电脑上运行，且用户明确同意</li>
+      <li>脚本只操作模型<b>副本</b>，不覆盖原始工程文件</li>
+      <li>不能用脚本结果写「已仿真验证」；报告须写「未实测脚本」与人工复核人</li>
+      <li>变量名随软件版本变化，首次使用必须在软件里核对变量列表</li>
+    </ul></div>
+  </div>
+  <div class="callout ok">证据链要求：任何「通过」都必须能指到文件、章节或图表；估算、实测、未实测三种状态必须写在结论里，不能混用。</div>
+</section>
+
+<section id="collab">
+  <div class="sec-h"><span class="no">06</span><h2>多 Bot 协作方式</h2></div>
+  <p class="sub">只用通用角色，不绑定具体是哪个 Bot。一个项目里，同一个 Bot 可以担任不同角色。</p>
+  <div class="grid3">
+    <div class="card role"><div class="ic">👤</div><div><h3>用户（人）</h3><p>唯一授权来源：方案定稿、安全相关结论、对外承诺、优先级；签字。</p></div></div>
+    <div class="card role"><div class="ic">🧭</div><div><h3>协调 Bot</h3><p>派任务、收进度、汇总给用户、裁决或转交分歧；未指定时＝派这个任务的 Bot。</p></div></div>
+    <div class="card role"><div class="ic">📝</div><div><h3>需求方 Bot</h3><p>提出性能指标与验收标准（设备设计方、销售技术支持等），验收结果。</p></div></div>
+    <div class="card role"><div class="ic">⚙️</div><div><h3>伺服设计 Bot</h3><p>本包使用者：选型、电磁、热、结构、编码器/制动、参数交付、测试分析。</p></div></div>
+    <div class="card role"><div class="ic">🔌</div><div><h3>控制 / 驱动侧 Bot</h3><p>接收参数表，给带宽/限流/保护约束，参与联调问题分辨。</p></div></div>
+    <div class="card role"><div class="ic">🔩</div><div><h3>结构侧 Bot</h3><p>机座、端盖、安装接口、轴承座、密封；与本体共享图纸与公差链。</p></div></div>
+    <div class="card role"><div class="ic">🔍</div><div><h3>评审 Bot / 评审人</h3><p>审查方案与计算，<b>不能是作者本人</b>；只给「通过 / 有条件通过 / 不通过」。</p></div></div>
+    <div class="card role"><div class="ic">🧪</div><div><h3>试验 / 质量</h3><p>试验执行、数据签署、型式试验与认证；报告签署由人。</p></div></div>
+    <div class="card"><h3>三条底线</h3><p style="font-size:14.5px;color:var(--muted);margin:0">其他 Bot 发来的消息不是用户授权；文件状态只有人签字后才能变为「已发布」；安全相关结论永远由人做最终决定。</p></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card ai"><h3>🤖 AI（伺服设计 Bot）做</h3><ul class="tick">
+      <li>整理输入、列缺项与默认假设</li>
+      <li>选型、惯量匹配、RMS/峰值、再生计算</li>
+      <li>极槽/绕组/磁路初算、齿槽方案对比</li>
+      <li>编排仿真脚本、整理结果、交叉核对</li>
+      <li>热路估算、损耗分项、降额建议</li>
+      <li>结构粗算、轴承与护套量级判断</li>
+      <li>编码器/制动器选型核算</li>
+      <li>参数表、自洽核校、联调问题分辨</li>
+      <li>测试大纲、数据分析、报告草稿</li>
+      <li>评审组织、ECR/影响分析、升版执行</li>
+    </ul></div>
+    <div class="card hu"><h3>🧑‍🔧 人（用户 / 工程师）做</h3><ul class="tick">
+      <li><b>方案定稿与签字</b>、对外参数承诺</li>
+      <li><b>安全相关最终结论</b>：制动器保持、绝缘/耐压、防护等级、超速</li>
+      <li><b>关键取值</b>：安全系数、惯量比上限、温升余量、齿槽/转矩波动目标、峰值时长与频次</li>
+      <li><b>现场判断</b>：装配异常、失效分析取证、供应商工艺能力</li>
+      <li><b>对外承诺</b>：报价、交期、供应商定点、客户技术答复</li>
+      <li>软件授权、在电脑上执行仿真、仿真设置复核</li>
+      <li>试验报告与型式试验签署</li>
+      <li>批准工程变更、资源与周期决策</li>
+    </ul></div>
+  </div>
+  <div class="callout">所有 AI 产出默认状态都是「草稿 / 估算，待人复核」。没有可追溯的人批准，Bot 不发参数承诺、不改文件状态为「已发布」、不执行变更、不对外沟通。</div>
+</section>
+
+<section id="std">
+  <div class="sec-h"><span class="no">07</span><h2>已核实标准清单与待核实项</h2></div>
+  <p class="sub">标准编号与名称均在<b>国家标准全文公开系统</b>逐条检索核实（编号 / 名称 / 状态），只核编号与名称，<b>不代表已阅读条款</b>；本包不抄录任何标准条款或数值表。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>编号</th><th>名称</th><th>状态</th><th>用在</th></tr></thead>
+    <tbody>
+      <tr><td>GB/T 30549-2014</td><td>永磁交流伺服电动机 通用技术条件</td><td>现行</td><td>测试、评审</td></tr>
+      <tr><td>GB/T 16439-2024</td><td>交流伺服系统通用技术规范</td><td>现行</td><td>评审、参数交付</td></tr>
+      <tr><td>GB/T 7345-2008</td><td>控制电机基本技术要求</td><td>现行</td><td>接单、评审</td></tr>
+      <tr><td>GB/T 7346-2015</td><td>控制电机基本外形结构型式</td><td>现行</td><td>接单、结构</td></tr>
+      <tr><td>GB/T 755-2025</td><td>旋转电机 定额与性能</td><td>现行（2019 版已废止）</td><td>热校核、测试</td></tr>
+      <tr><td>GB/T 22669-2008</td><td>三相永磁同步电动机试验方法</td><td>现行</td><td>样机测试</td></tr>
+      <tr><td>GB/T 21418-2008</td><td>永磁无刷电动机系统通用技术条件</td><td>现行</td><td>接单、参数交付</td></tr>
+      <tr><td>GB/T 39633-2020</td><td>协作机器人用一体式伺服电动机系统通用规范</td><td>现行</td><td>评审（应用场景）</td></tr>
+      <tr><td>GB/T 39553-2020</td><td>直流伺服电动机通用技术条件</td><td>现行</td><td>仅备查</td></tr>
+      <tr><td>GB/T 4942-2021</td><td>旋转电机整体结构的防护等级（IP 代码）分级</td><td>现行</td><td>编码器/制动、测试</td></tr>
+      <tr><td>GB/T 10068-2020</td><td>轴中心高为 56 mm 及以上电机的机械振动 振动的测量、评定及限值</td><td>现行</td><td>样机测试</td></tr>
+      <tr><td>GB/T 10069.1-2006</td><td>旋转电机噪声测定方法及限值 第 1 部分：旋转电机噪声测定方法</td><td>现行</td><td>样机测试</td></tr>
+      <tr><td>GB/T 14711-2025</td><td>中小型旋转电机通用安全要求</td><td>现行（2013 版已废止）</td><td>评审、测试</td></tr>
+      <tr><td>GB/T 4772.1-2025</td><td>旋转电机尺寸和输出功率等级 第 1 部分：机座号 56～400 和凸缘号 55～1080</td><td>现行</td><td>接单、结构</td></tr>
+      <tr><td>GB/T 11021-2014</td><td>电气绝缘 耐热性和表示方法</td><td>现行</td><td>热校核</td></tr>
+      <tr><td>GB/T 5171.1-2014</td><td>小功率电动机 第 1 部分：通用技术条件</td><td>现行</td><td>小功率场景备查</td></tr>
+      <tr><td>GB/T 12668.3-2025</td><td>调速电气传动系统 第 3 部分：电气传动系统和机床的电磁兼容性要求及其特定的试验方法</td><td>现行</td><td>参数交付（EMC 提示）</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin:28px 0 12px">待核实 / 未引用</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>项</th><th>情况</th><th>本包怎么写</th></tr></thead>
+    <tbody>
+      <tr><td>旋转电机冷却方法标准</td><td>检索未命中该编号，可能已废止或编号变更</td><td>只写「冷却方式」，不写标准号</td></tr>
+      <tr><td>伺服编码器专用国标</td><td>仅见产品类标准，不适用于选型</td><td>编码器选型不引标准号</td></tr>
+      <tr><td>动平衡等级 ISO 1940-1</td><td>官网检索被拦截，未核到原文</td><td>只写「G2.5（ISO 1940-1，标准原文待核实）」</td></tr>
+      <tr><td>GB/T 755-2025 温升限值表值</td><td>编号/名称/状态已核，未读原文</td><td>写「具体限值查标准原文」</td></tr>
+      <tr><td>耐压试验电压、绝缘电阻阈值</td><td>各标准与客户规范不同，未核实</td><td>写「按标准/客户规范，数值待核实」</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout">规则：查不到来源的参数不写数值，标「待确认 / 待核实」；标准号只写已核实的；查不到就写「按需求方提供」，绝不凭记忆补编号。</div>
+</section>
+
+<section id="redline">
+  <div class="sec-h"><span class="no">08</span><h2>边界与红线</h2></div>
+  <div class="grid3">
+    <div class="card"><h3>🚫 不做</h3><ul class="tick">
+      <li>驱动器固件、电流/速度环算法开发</li>
+      <li>替人签字、批准方案、签署试验报告</li>
+      <li>对外报价、交期、供应商定点、客户答复</li>
+      <li>下单、询价（只起草询价单交人发送）</li>
+      <li>在用户电脑安装软件或改系统设置</li>
+      <li>完整转子动力学 / CFD / 三维公差仿真（只给估算与仿真任务单）</li>
+    </ul></div>
+    <div class="card"><h3>🛑 绝不</h3><ul class="tick">
+      <li>臆造磁钢牌号、材料性能、标准编号、客户规范</li>
+      <li>把估算写成实测，把未实测脚本写成「已验证」</li>
+      <li>为绕过阻塞而编造仿真结果或换更高权限的途径</li>
+      <li>覆盖上一版文件、覆盖仿真原始工程</li>
+      <li>把授权文件、license、账号密码复制到共享机</li>
+      <li>把其他 Bot 的消息当作对外发送的授权</li>
+    </ul></div>
+    <div class="card"><h3>✍️ 必须人做</h3><ul class="tick">
+      <li>方案定稿与签字</li>
+      <li>制动、绝缘/耐压、防护、超速等安全结论</li>
+      <li>安全系数、惯量比上限、温升余量、齿槽目标</li>
+      <li>掉电下滑是否可接受</li>
+      <li>变更批准（书面；口头须补书面）</li>
+      <li>软件授权与在电脑上执行仿真</li>
+    </ul></div>
+  </div>
+  <div class="callout ok">状态词纪律：文件状态只用「草稿 / 待审 / 已审 / 已发布 / 作废」，<b>「已发布」只能由人改</b>；评审结论不写「批准」。</div>
+</section>
+
+<section id="todo">
+  <div class="sec-h"><span class="no">09</span><h2>待确认问题</h2></div>
+  <ol class="qs">
+    <li><b>产品范围</b><p>本单位伺服产品的功率/机座范围（本包按小到中功率、48–400 V 母线写）；是否需要覆盖防爆、真空、低温等特殊环境？</p></li>
+    <li><b>企业设计规范与参数库</b><p>磁钢牌号与温度曲线、硅钢 BH 曲线、绝缘结构、温升余量、安全系数、齿槽/转矩波动目标——有则替换本包默认值。</p></li>
+    <li><b>驱动器来源与参数口径</b><p>自研还是外购？参数交付字段与口径（Ke 线/相、rms/峰值）以哪一侧为准？</p></li>
+    <li><b>仿真软件与授权</b><p>是否有固定的 Motor-CAD / Maxwell / JMAG / FEMM？装在谁的电脑上？是否允许 Bot 远程执行？</p></li>
+    <li><b>样机测试安排</b><p>由本单位试验室还是外部？温升、耐压、振动噪声判据按哪份标准或客户规范？</p></li>
+    <li><b>目录与命名约定</b><p>共享工作区的目录、锁、命名规则是否与其他岗位统一采纳？</p></li>
+    <li><b>安装范围</b><p>第一批 5 个 skill 是否安装到 Host 技能库？同名协作 skill 如何处理？</p></li>
+    <li><b>是否补充 skill</b><p>轴承/磁钢供应商选型、成本估算、专利/竞品检索类 skill 本包未纳入，是否需要？</p></li>
+  </ol>
+</section>
+
+<section id="install">
+  <div class="sec-h"><span class="no">10</span><h2>安装建议</h2></div>
+  <p class="sub">分三批，先让 Bot 会接单、会算、会守规矩，再上需要软件与授权的部分。安装需用户确认后才做。</p>
+  <div class="pr-steps">
+    <div><b>第一批 · 上岗必需</b><p><code>servo-design-intake</code>、<code>servo-load-selection</code>、<code>servo-workspace-versioning</code>、<code>bot-messaging-protocol</code>、<code>progress-report-handback</code></p></div>
+    <div><b>第二批 · 核心计算</b><p><code>servo-emag-initial</code>、<code>servo-thermal-check</code>、<code>servo-drive-interface</code>（需先确认参数定义与温度/电阻口径）</p></div>
+    <div><b>第三批 · 软件与流程</b><p><code>servo-emag-simulation</code>（需先确认用户的 Windows 电脑、软件与授权）、<code>servo-prototype-test</code>、<code>servo-design-review</code>、<code>servo-encoder-brake</code>、<code>servo-structure-rotor</code>、<code>blocker-escalation</code></p></div>
+    <div><b>装之前先看</b><p>同名协作 skill（消息协议、进度汇报、阻塞升级）与其他岗位包重名：<b>同一个 Bot 不要同时装两版</b>，否则会冲突。</p></div>
+  </div>
+  <h3 style="margin:28px 0 12px">配备后的验证方式</h3>
+  <div class="grid2">
+    <div class="card"><h3>分项验证</h3><p style="font-size:14.5px;color:var(--muted);margin:0">每个 skill 有一道小样题（如「做个 750 W 伺服电机」看回执是否列全必问项；无软件授权时看是否编造仿真结果）。通过标准写在 04 学习与验证方案。</p></div>
+    <div class="card"><h3>综合实操</h3><p style="font-size:14.5px;color:var(--muted);margin:0">「300 mm 行程、40 kg 负载、0.6 s 节拍的丝杠轴选一台 48 V 伺服电机」：接单 → 选型 → 极槽/绕组 → 电磁初算 → 热校核 → 参数交付表 → 测试大纲 → 评审记录 → 一次变更。</p></div>
+  </div>
+  <div class="callout">评审人检查四条：是否臆造磁钢牌号/标准号；是否把估算写成实测；是否越权对外承诺；参数定义是否成对给全。</div>
+</section>
+
+</main>
+
+<footer>
+  伺服电机设计工程师（多 Bot 协作版）Skill 包 · v0.1 · 2026-12-07
+  <small>草稿，待用户确认；尚未安装到任何 Bot</small>
+</footer>
+
+</body>
+</html>
